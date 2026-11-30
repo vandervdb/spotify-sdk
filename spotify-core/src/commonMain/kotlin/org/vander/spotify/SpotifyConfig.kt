@@ -40,6 +40,12 @@ public enum class SpotifyScope(public val wireName: String) {
     UserFollowRead("user-follow-read"),
     UserFollowModify("user-follow-modify"),
     UserReadRecentlyPlayed("user-read-recently-played"),
+
+    /**
+     * Piloter l'app Spotify installée via App Remote. Le connecteur ne montre pas l'écran
+     * d'autorisation du SDK : sans ce scope accordé à la connexion, App Remote est refusé.
+     */
+    AppRemoteControl("app-remote-control"),
     ;
 
     public companion object {
@@ -56,6 +62,7 @@ public enum class SpotifyScope(public val wireName: String) {
                 UserFollowRead,
                 UserFollowModify,
                 UserReadRecentlyPlayed,
+                AppRemoteControl,
             )
     }
 }

@@ -50,6 +50,7 @@ class SpotifyConfigShapeTest {
         assertTrue(SpotifyScope.Streaming in defaults)
         assertTrue(SpotifyScope.UserLibraryRead in defaults)
         assertTrue(SpotifyScope.UserLibraryModify in defaults)
+        assertTrue(SpotifyScope.AppRemoteControl in defaults)
     }
 
     /** Rejoue la validation de `SpotifyAndroid.create` sans avoir besoin d'un Context. */
