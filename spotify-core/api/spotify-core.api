@@ -94,6 +94,7 @@ public final class org/vander/spotify/SpotifyError$Unauthorized : org/vander/spo
 }
 
 public final class org/vander/spotify/SpotifyScope : java/lang/Enum {
+	public static final field AppRemoteControl Lorg/vander/spotify/SpotifyScope;
 	public static final field Companion Lorg/vander/spotify/SpotifyScope$Companion;
 	public static final field PlaylistReadPrivate Lorg/vander/spotify/SpotifyScope;
 	public static final field Streaming Lorg/vander/spotify/SpotifyScope;
