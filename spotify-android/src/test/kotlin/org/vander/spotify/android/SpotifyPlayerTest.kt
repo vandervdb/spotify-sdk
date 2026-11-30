@@ -1,6 +1,10 @@
 package org.vander.spotify.android
 
 import app.cash.turbine.test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.vander.spotify.SpotifyError
 import org.vander.spotify.android.internal.remote.DefaultSpotifyPlayer
@@ -104,6 +108,66 @@ class SpotifyPlayerTest {
             subject.connect().getOrThrow()
             assertEquals(2, connector.connectCalls)
             assertEquals(PlayerConnection.Connected, subject.connection.value)
+        }
+
+    @Test
+    fun `un SDK muet finit en echec et laisse se reconnecter`() =
+        runTest {
+            val connector = FakeRemoteConnector().apply { silent = true }
+            val subject = player(connector)
+
+            val error = subject.connect().exceptionOrNull()
+
+            assertIs<SpotifyError.Network>(error)
+            assertIs<PlayerConnection.Failed>(subject.connection.value)
+
+            connector.silent = false
+            subject.connect().getOrThrow()
+            assertEquals(PlayerConnection.Connected, subject.connection.value)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `une connexion annulee ne reste pas en Connecting`() =
+        runTest {
+            val subject = player(FakeRemoteConnector().apply { silent = true })
+            val attempt = launch { subject.connect() }
+            runCurrent()
+            assertEquals(PlayerConnection.Connecting, subject.connection.value)
+
+            attempt.cancelAndJoin()
+
+            assertEquals(PlayerConnection.NotConnected, subject.connection.value)
+        }
+
+    @Test
+    fun `l'echec tardif d'une tentative abandonnee ne coupe pas la liaison suivante`() =
+        runTest {
+            val connector = FakeRemoteConnector().apply { silent = true }
+            val subject = player(connector)
+            subject.connect()
+            val abandoned = connector.lastListener!!
+            connector.silent = false
+            subject.connect().getOrThrow()
+
+            abandoned.onFailure(IllegalStateException("réponse tardive"))
+
+            assertEquals(PlayerConnection.Connected, subject.connection.value)
+            assertTrue(connector.handles.single().hasLiveSubscription)
+        }
+
+    @Test
+    fun `la liaison livree apres l'abandon est refermee`() =
+        runTest {
+            val connector = FakeRemoteConnector().apply { silent = true }
+            val subject = player(connector)
+            subject.connect()
+            val late = FakeRemoteHandle()
+
+            connector.lastListener!!.onConnected(late)
+
+            assertTrue(late.disconnected)
+            assertIs<PlayerConnection.Failed>(subject.connection.value)
         }
 
     @Test
