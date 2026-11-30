@@ -1,12 +1,14 @@
 package org.vander.spotify.android.internal.remote
 
 import android.os.SystemClock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import org.vander.spotify.SpotifyError
 import org.vander.spotify.android.NowPlaying
 import org.vander.spotify.android.PlayerConnection
@@ -43,32 +45,14 @@ internal class DefaultSpotifyPlayer(
             _connection.value = PlayerConnection.Connecting
 
             val connected =
-                suspendCancellableCoroutine { continuation ->
-                    connector.connect(
-                        clientId,
-                        redirectUri,
-                        object : RemoteConnector.Listener {
-                            override fun onConnected(handle: RemoteHandle) {
-                                if (continuation.isActive) {
-                                    continuation.resume(Result.success(handle))
-                                } else {
-                                    // Connexion annulée entre-temps : la liaison ne servirait à personne.
-                                    handle.disconnect()
-                                }
-                            }
-
-                            override fun onFailure(error: Throwable) {
-                                // Le SDK Spotify rappelle ce listener quand la liaison est coupée *après*
-                                // la connexion (ex. l'app Spotify est fermée). Reprendre deux fois la
-                                // coroutine ferait planter l'appli (IllegalStateException).
-                                if (continuation.isActive) {
-                                    continuation.resume(Result.failure(error))
-                                } else {
-                                    onConnectionLost(error)
-                                }
-                            }
-                        },
-                    )
+                try {
+                    // Au retour d'arrière-plan, le SDK peut ne jamais rappeler : sans borne, le mutex
+                    // reste pris et l'état reste à `Connecting` jusqu'à la mort du processus.
+                    withTimeoutOrNull(CONNECT_TIMEOUT_MS) { openRemote() }
+                        ?: Result.failure(IllegalStateException("aucune réponse de l'application Spotify"))
+                } catch (cancellation: CancellationException) {
+                    _connection.value = PlayerConnection.NotConnected
+                    throw cancellation
                 }
 
             connected.fold(
@@ -86,6 +70,39 @@ internal class DefaultSpotifyPlayer(
                     val wrapped = error.asSpotifyError()
                     _connection.value = PlayerConnection.Failed(wrapped)
                     Result.failure(wrapped)
+                },
+            )
+        }
+
+    /** Une tentative de connexion ; le listener reste attaché à la liaison qu'elle a livrée. */
+    private suspend fun openRemote(): Result<RemoteHandle> =
+        suspendCancellableCoroutine { continuation ->
+            var delivered: RemoteHandle? = null
+            connector.connect(
+                clientId,
+                redirectUri,
+                object : RemoteConnector.Listener {
+                    override fun onConnected(handle: RemoteHandle) {
+                        if (!continuation.isActive) {
+                            // Tentative abandonnée entre-temps : la liaison ne servirait à personne.
+                            handle.disconnect()
+                            return
+                        }
+                        delivered = handle
+                        continuation.resume(Result.success(handle)) { _, _, _ -> handle.disconnect() }
+                    }
+
+                    override fun onFailure(error: Throwable) {
+                        // Le SDK Spotify rappelle ce listener quand la liaison est coupée *après*
+                        // la connexion (ex. l'app Spotify est fermée). Reprendre deux fois la
+                        // coroutine ferait planter l'appli (IllegalStateException).
+                        if (continuation.isActive) {
+                            continuation.resume(Result.failure(error))
+                        } else if (delivered != null && delivered === handle) {
+                            // L'échec tardif d'une autre tentative ne doit pas couper la liaison courante.
+                            onConnectionLost(error)
+                        }
+                    }
                 },
             )
         }
@@ -168,4 +185,8 @@ internal class DefaultSpotifyPlayer(
 
     private fun Throwable.asSpotifyError(): SpotifyError =
         this as? SpotifyError ?: SpotifyError.Network(this)
+
+    private companion object {
+        const val CONNECT_TIMEOUT_MS = 10_000L
+    }
 }

@@ -22,6 +22,9 @@ internal class FakeRemoteConnector(
     var lastListener: RemoteConnector.Listener? = null
         private set
 
+    /** Simule un SDK qui ne rappelle jamais : la tentative reste en attente. */
+    var silent: Boolean = false
+
     override fun connect(
         clientId: String,
         redirectUri: String,
@@ -29,6 +32,7 @@ internal class FakeRemoteConnector(
     ) {
         connectCalls++
         lastListener = listener
+        if (silent) return
         if (failWith != null) {
             listener.onFailure(failWith)
             return
