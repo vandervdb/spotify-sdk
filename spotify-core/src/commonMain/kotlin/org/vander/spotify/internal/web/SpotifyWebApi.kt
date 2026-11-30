@@ -22,6 +22,8 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.put
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.vander.spotify.SpotifyError
 import org.vander.spotify.internal.dto.FollowedArtistsDto
 import org.vander.spotify.internal.dto.PlaylistPageDto
@@ -196,7 +198,11 @@ internal class SpotifyWebApi(
         return runCatching { AuthorizedScope(client, baseUrl, token).call() }
             .fold(
                 onSuccess = { Result.success(it) },
-                onFailure = { Result.failure(if (it is SpotifyError) it else SpotifyError.Network(it)) },
+                onFailure = {
+                    // Même règle : un appel annulé ne doit pas rendre une erreur réseau.
+                    currentCoroutineContext().ensureActive()
+                    Result.failure(if (it is SpotifyError) it else SpotifyError.Network(it))
+                },
             )
     }
 

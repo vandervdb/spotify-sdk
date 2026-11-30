@@ -8,11 +8,13 @@ import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
 import org.vander.spotify.model.AlbumDetail
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.vander.spotify.SpotifyClient
 import org.vander.spotify.SpotifyConfig
 import org.vander.spotify.SpotifyError
@@ -203,20 +205,24 @@ internal class DefaultSpotifyClient(
                     ?: return@withLock fail(SpotifyError.Unauthorized("jeton expiré, aucun refresh_token"))
                         .map { "" }
 
-            tokenEndpoint
-                .refresh(refreshToken)
-                .fold(
-                    onSuccess = { fresh ->
-                        tokenStore.save(fresh)
-                        _session.value = SessionState.Authorized
-                        Result.success(fresh.accessToken)
-                    },
-                    onFailure = { error ->
-                        // Un refresh refusé n'est pas récupérable : le jeton local est mort.
-                        if (error is SpotifyError.Unauthorized) tokenStore.clear()
-                        fail(error.asSpotifyError()).map { "" }
-                    },
-                )
+            // Non annulable : interrompu après la réponse de Spotify, le nouveau refresh_token serait
+            // perdu et la session avec lui.
+            withContext(NonCancellable) {
+                tokenEndpoint
+                    .refresh(refreshToken)
+                    .fold(
+                        onSuccess = { fresh ->
+                            tokenStore.save(fresh)
+                            _session.value = SessionState.Authorized
+                            Result.success(fresh.accessToken)
+                        },
+                        onFailure = { error ->
+                            // Un refresh refusé n'est pas récupérable : le jeton local est mort.
+                            if (error is SpotifyError.Unauthorized) tokenStore.clear()
+                            fail(error.asSpotifyError()).map { "" }
+                        },
+                    )
+            }
         }
 
     private fun StoredToken.isExpiring(): Boolean = clock.nowMs() >= expiresAtEpochMs - EXPIRY_MARGIN_MS
