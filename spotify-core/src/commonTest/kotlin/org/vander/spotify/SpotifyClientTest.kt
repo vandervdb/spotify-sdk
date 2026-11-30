@@ -4,7 +4,13 @@ import org.vander.spotify.model.TrackId
 import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.SearchType
 import app.cash.turbine.test
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
+import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
@@ -18,6 +24,7 @@ import org.vander.spotify.internal.web.TokenEndpoint
 import org.vander.spotify.internal.web.spotifyHttpClient
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -92,6 +99,71 @@ class SpotifyClientTest {
             val state = subject.session.value
             assertIs<SessionState.Failed>(state)
             assertIs<SpotifyError.AuthorizationCancelled>(state.error)
+        }
+
+    /** Client dont les réponses attendent [release] : permet d'annuler un appel en vol. */
+    private fun gatedClient(
+        started: CompletableDeferred<Unit>,
+        release: CompletableDeferred<Unit>,
+    ): DefaultSpotifyClient {
+        val http =
+            spotifyHttpClient(
+                MockEngine { request ->
+                    started.complete(Unit)
+                    release.await()
+                    val body = if (request.isTokenCall()) tokenJson("neuf", "refresh-2") else """{"id":"u1"}"""
+                    respond(body, headers = headersOf("Content-Type", "application/json"))
+                },
+            )
+        return DefaultSpotifyClient(
+            config = testConfig,
+            tokenStore = store,
+            authorizer = echoState(),
+            http = http,
+            tokenEndpoint = TokenEndpoint(http, testConfig.clientId, clock, TEST_ACCOUNTS),
+            clock = clock,
+            accountsBase = TEST_ACCOUNTS,
+            apiBase = TEST_API,
+        )
+    }
+
+    @Test
+    fun `annuler un appel pendant le renouvellement ne casse pas la session`() =
+        runTest {
+            // Cas réel : une recherche relancée à chaque frappe, au moment où le jeton expire.
+            store.save(StoredToken("vieux", "refresh-1", expiresAtEpochMs = now - 1))
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val subject = gatedClient(started, release)
+            val call = launch { subject.currentUser() }
+            started.await()
+
+            call.cancel()
+            release.complete(Unit)
+            call.join()
+
+            assertEquals(SessionState.Authorized, subject.session.value)
+            // Spotify a pu remplacer le refresh_token : le perdre obligerait à se reconnecter.
+            assertEquals("refresh-2", store.load()?.refreshToken)
+        }
+
+    @Test
+    fun `un appel annule ne rend pas de resultat`() =
+        runTest {
+            store.save(StoredToken("valide", "refresh-1", expiresAtEpochMs = now + 3_600_000))
+            val started = CompletableDeferred<Unit>()
+            val subject = gatedClient(started, CompletableDeferred())
+            var delivered = false
+            val call =
+                launch {
+                    subject.currentUser()
+                    delivered = true
+                }
+            started.await()
+
+            call.cancelAndJoin()
+
+            assertFalse(delivered, "l'annulation ne doit pas devenir une erreur réseau")
         }
 
     @Test

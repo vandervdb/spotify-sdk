@@ -3,6 +3,8 @@ package org.vander.spotify.internal.web
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.submitForm
 import io.ktor.http.Parameters
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.vander.spotify.SpotifyError
 import org.vander.spotify.auth.StoredToken
 import org.vander.spotify.internal.dto.TokenResponseDto
@@ -54,7 +56,11 @@ internal class TokenEndpoint(
         runCatching { client.submitForm(url = accountsBase + TOKEN_PATH, formParameters = form) }
             .fold(
                 onSuccess = { response -> response.parseSpotify<TokenResponseDto>().map { it.toStored() } },
-                onFailure = { Result.failure(SpotifyError.Network(it)) },
+                onFailure = {
+                    // Une annulation n'est pas une panne réseau : elle doit remonter telle quelle.
+                    currentCoroutineContext().ensureActive()
+                    Result.failure(SpotifyError.Network(it))
+                },
             )
 
     private fun TokenResponseDto.toStored(): StoredToken =
