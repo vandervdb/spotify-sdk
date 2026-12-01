@@ -82,6 +82,15 @@ private class SdkRemoteHandle(
 
     override suspend fun setRepeat(mode: RepeatMode): Result<Unit> = player.setRepeat(mode.sdkValue).awaitCompletion()
 
+    override fun subscribeContext(onContext: (String) -> Unit): RemoteSubscription {
+        val subscription =
+            remote.playerApi
+                .subscribeToPlayerContext()
+                .setEventCallback { context -> onContext(context.uri.orEmpty()) }
+
+        return RemoteSubscription { subscription.cancel() }
+    }
+
     override fun subscribe(onState: (PlayerSnapshot) -> Unit): RemoteSubscription {
         // Chaque appel à subscribeToPlayerState() ouvre un NOUVEL abonnement. C'est celui-ci
         // qu'il faut garder pour pouvoir l'annuler : rappeler la méthode pour annuler

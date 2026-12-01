@@ -17,6 +17,7 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 	public final fun getCalls ()Ljava/util/List;
 	public final fun getClosed ()Z
 	public fun getFollowedArtists ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getLikedTracks ()Ljava/util/List;
 	public final fun getNextFailure ()Lorg/vander/spotify/SpotifyError;
 	public final fun getNextSignInResult-xLWZpok ()Lkotlin/Result;
 	public final fun getPlayHistory ()Ljava/util/List;
@@ -37,9 +38,11 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 	public fun refreshQueue-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun refreshSavedAlbums-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun restoreSession-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun savedTracks-0E7RQCE (IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun savedTracksTotal-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun search-yxL6bBk (Ljava/lang/String;ILjava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun setFollowingArtist-0E7RQCE (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setLikedTracks (Ljava/util/List;)V
 	public final fun setNextFailure (Lorg/vander/spotify/SpotifyError;)V
 	public final fun setNextSignInResult (Lkotlin/Result;)V
 	public final fun setPlayHistory (Ljava/util/List;)V
@@ -90,6 +93,19 @@ public final class org/vander/spotify/testing/SpotifyCall$GetPlaylist : org/vand
 	public static synthetic fun copy-Pk_8AiU$default (Lorg/vander/spotify/testing/SpotifyCall$GetPlaylist;Ljava/lang/String;ILjava/lang/Object;)Lorg/vander/spotify/testing/SpotifyCall$GetPlaylist;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getId-7iVCoKc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/vander/spotify/testing/SpotifyCall$GetSavedTracks : org/vander/spotify/testing/SpotifyCall {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lorg/vander/spotify/testing/SpotifyCall$GetSavedTracks;
+	public static synthetic fun copy$default (Lorg/vander/spotify/testing/SpotifyCall$GetSavedTracks;IIILjava/lang/Object;)Lorg/vander/spotify/testing/SpotifyCall$GetSavedTracks;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()I
+	public final fun getOffset ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

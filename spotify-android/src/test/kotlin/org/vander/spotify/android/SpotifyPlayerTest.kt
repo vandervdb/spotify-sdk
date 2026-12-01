@@ -218,6 +218,51 @@ class SpotifyPlayerTest {
         }
 
     @Test
+    fun `playLikedTracks ouvre la collection puis se place dans le contexte annonce`() =
+        runTest {
+            val connector = FakeRemoteConnector()
+            val subject = player(connector)
+            subject.connect().getOrThrow()
+            val handle = connector.handles.single()
+            handle.currentContext = "spotify:album:a1"
+            handle.contextAfterPlay = "spotify:playlist:likes"
+
+            subject.playLikedTracks(startIndex = 4).getOrThrow()
+
+            assertEquals(listOf("play:spotify:collection", "skipToIndex:spotify:playlist:likes:4"), handle.commands)
+            assertFalse(handle.hasContextSubscription)
+        }
+
+    @Test
+    fun `playLikedTracks se place aussi quand la collection est deja le contexte`() =
+        runTest {
+            val connector = FakeRemoteConnector()
+            val subject = player(connector)
+            subject.connect().getOrThrow()
+            val handle = connector.handles.single()
+            handle.currentContext = "spotify:playlist:likes"
+
+            subject.playLikedTracks().getOrThrow()
+
+            assertEquals(listOf("play:spotify:collection", "skipToIndex:spotify:playlist:likes:0"), handle.commands)
+        }
+
+    @Test
+    fun `playLikedTracks echoue plutot que de se placer dans un album reste en contexte`() =
+        runTest {
+            val connector = FakeRemoteConnector()
+            val subject = player(connector)
+            subject.connect().getOrThrow()
+            val handle = connector.handles.single()
+            handle.currentContext = "spotify:album:a1"
+
+            val result = subject.playLikedTracks()
+
+            assertIs<SpotifyError.Network>(result.exceptionOrNull())
+            assertEquals(listOf("play:spotify:collection"), handle.commands)
+        }
+
+    @Test
     fun `une commande sans liaison echoue explicitement`() =
         runTest {
             // Ignorer en silence rend un bouton inerte impossible à diagnostiquer.

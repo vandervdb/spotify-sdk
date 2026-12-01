@@ -28,6 +28,8 @@ public abstract interface class org/vander/spotify/SpotifyClient {
 	public abstract fun refreshQueue-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun refreshSavedAlbums-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun restoreSession-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun savedTracks-0E7RQCE (IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun savedTracks-0E7RQCE$default (Lorg/vander/spotify/SpotifyClient;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun savedTracksTotal-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun search-yxL6bBk (Ljava/lang/String;ILjava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun search-yxL6bBk$default (Lorg/vander/spotify/SpotifyClient;Ljava/lang/String;ILjava/util/Set;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -39,6 +41,7 @@ public abstract interface class org/vander/spotify/SpotifyClient {
 
 public final class org/vander/spotify/SpotifyClient$DefaultImpls {
 	public static synthetic fun recentlyPlayed-0E7RQCE$default (Lorg/vander/spotify/SpotifyClient;ILjava/lang/Long;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun savedTracks-0E7RQCE$default (Lorg/vander/spotify/SpotifyClient;IILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun search-yxL6bBk$default (Lorg/vander/spotify/SpotifyClient;Ljava/lang/String;ILjava/util/Set;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
@@ -523,6 +526,23 @@ public final class org/vander/spotify/model/Queue {
 
 public final class org/vander/spotify/model/Queue$Companion {
 	public final fun getEMPTY ()Lorg/vander/spotify/model/Queue;
+}
+
+public final class org/vander/spotify/model/SavedTracksPage {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;ILjava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/util/List;ILjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/util/List;ILjava/lang/Integer;)Lorg/vander/spotify/model/SavedTracksPage;
+	public static synthetic fun copy$default (Lorg/vander/spotify/model/SavedTracksPage;Ljava/util/List;ILjava/lang/Integer;ILjava/lang/Object;)Lorg/vander/spotify/model/SavedTracksPage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNextOffset ()Ljava/lang/Integer;
+	public final fun getTotal ()I
+	public final fun getTracks ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class org/vander/spotify/model/SearchResults {

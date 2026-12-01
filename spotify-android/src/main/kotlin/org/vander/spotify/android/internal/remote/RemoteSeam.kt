@@ -58,6 +58,9 @@ internal interface RemoteHandle {
 
     suspend fun setRepeat(mode: RepeatMode): Result<Unit>
 
+    /** Signale l'URI du contexte de lecture, celui en cours d'abord puis chaque changement. */
+    fun subscribeContext(onContext: (String) -> Unit): RemoteSubscription
+
     /** L'abonnement rendu doit être annulé avant [disconnect], jamais après. */
     fun subscribe(onState: (PlayerSnapshot) -> Unit): RemoteSubscription
 

@@ -3,6 +3,7 @@ package org.vander.spotify
 import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlaylistDetail
 import org.vander.spotify.model.SearchResults
+import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
 import org.vander.spotify.model.AlbumDetail
@@ -75,6 +76,17 @@ public interface SpotifyClient {
 
     /** Nombre de titres likés. Une seule requête d'un élément : on ne rapatrie pas la liste. */
     public suspend fun savedTracksTotal(): Result<Int>
+
+    /**
+     * Une page des titres likés. Un appel par page, rien n'est mémorisé.
+     *
+     * @param offset rang du premier titre voulu ; passer [SavedTracksPage.nextOffset] pour la suite.
+     * @throws IllegalArgumentException si [limit] sort de `1..50`, la borne de l'API.
+     */
+    public suspend fun savedTracks(
+        limit: Int = 50,
+        offset: Int = 0,
+    ): Result<SavedTracksPage>
 
     /**
      * Cherche dans les [types] demandés (tous par défaut). Un résultat par appel, rien n'est

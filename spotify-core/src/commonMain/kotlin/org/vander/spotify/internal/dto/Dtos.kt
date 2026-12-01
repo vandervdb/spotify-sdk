@@ -129,10 +129,15 @@ internal data class FollowedArtistPageDto(
     val total: Int = 0,
 )
 
-/** Seul le total nous intéresse : `limit=1` évite de rapatrier des milliers de titres likés. */
 @Serializable
 internal data class SavedTrackPageDto(
+    val items: List<SavedTrackDto> = emptyList(),
     val total: Int = 0,
+)
+
+@Serializable
+internal data class SavedTrackDto(
+    val track: TrackDto? = null,
 )
 
 /**
