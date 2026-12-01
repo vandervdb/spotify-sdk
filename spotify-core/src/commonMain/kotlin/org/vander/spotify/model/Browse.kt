@@ -40,6 +40,19 @@ public data class SavedTracksPage(
     public val nextOffset: Int? = null,
 )
 
+/**
+ * Une page des playlists de l'utilisateur, créées ou suivies, dans l'ordre de Spotify.
+ *
+ * @property total nombre de playlists, toutes pages confondues.
+ * @property nextOffset rang à demander pour la page suivante, `null` après la dernière. Il compte
+ *   les éléments rendus par Spotify, y compris ceux écartés de [playlists] faute d'identifiant.
+ */
+public data class SavedPlaylistsPage(
+    public val playlists: List<Playlist> = emptyList(),
+    public val total: Int = 0,
+    public val nextOffset: Int? = null,
+)
+
 /** Un album et ses titres. Chaque titre porte son [Track.album], pour sa pochette. */
 public data class AlbumDetail(
     public val album: Album,

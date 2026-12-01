@@ -23,6 +23,7 @@ public final class org/vander/spotify/android/testing/FakeAndroidSpotifyClient :
 	public fun refreshQueue-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun refreshSavedAlbums-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun restoreSession-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun savedPlaylists-0E7RQCE (IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun savedTracks-0E7RQCE (IILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun savedTracksTotal-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun search-yxL6bBk (Ljava/lang/String;ILjava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;

@@ -3,6 +3,7 @@ package org.vander.spotify
 import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlaylistDetail
 import org.vander.spotify.model.SearchResults
+import org.vander.spotify.model.SavedPlaylistsPage
 import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
@@ -73,6 +74,19 @@ public interface SpotifyClient {
 
     /** Exige le scope [org.vander.spotify.SpotifyScope.UserFollowRead]. */
     public suspend fun refreshFollowedArtists(): Result<ArtistCollection>
+
+    /**
+     * Une page des playlists de l'utilisateur, au-delà des cinquante premières que rend
+     * [refreshPlaylists]. Un appel par page, rien n'est mémorisé.
+     *
+     * @param offset rang de la première playlist voulue ; passer [SavedPlaylistsPage.nextOffset]
+     *   pour la suite.
+     * @throws IllegalArgumentException si [limit] sort de `1..50`, la borne de l'API.
+     */
+    public suspend fun savedPlaylists(
+        limit: Int = 50,
+        offset: Int = 0,
+    ): Result<SavedPlaylistsPage>
 
     /** Nombre de titres likés. Une seule requête d'un élément : on ne rapatrie pas la liste. */
     public suspend fun savedTracksTotal(): Result<Int>
