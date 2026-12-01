@@ -14,3 +14,6 @@ spotify-rn/node_modules/
 spotify-rn/build/
 spotify-rn/lib/
 spotify-rn/ios/SpotifyCore.xcframework/
+
+# Réglages locaux de Serena
+.serena/
