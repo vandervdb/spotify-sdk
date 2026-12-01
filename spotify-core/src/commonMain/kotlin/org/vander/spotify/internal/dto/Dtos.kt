@@ -61,7 +61,8 @@ internal data class PlaylistDto(
 
 @Serializable
 internal data class PlaylistPageDto(
-    val items: List<PlaylistDto> = emptyList(),
+    // Des éléments `null` sont possibles, comme dans les résultats de recherche.
+    val items: List<PlaylistDto?> = emptyList(),
     val total: Int = 0,
 )
 

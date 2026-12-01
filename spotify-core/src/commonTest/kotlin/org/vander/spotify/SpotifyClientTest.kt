@@ -368,6 +368,33 @@ class SpotifyClientTest {
         }
 
     @Test
+    fun `savedPlaylists ecarte les null et donne le rang de la suivante`() =
+        runTest {
+            store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))
+            val recording = RecordingEngine { MockResponse("""{"total":120,"items":[{"id":"p51","name":"Soir"},null]}""") }
+
+            val page = client(recording, echoState()).savedPlaylists(limit = 2, offset = 50).getOrThrow()
+
+            assertEquals(listOf("Soir"), page.playlists.map { it.name })
+            assertEquals(120, page.total)
+            assertEquals(52, page.nextOffset)
+            val request = recording.requests.single { it.url.encodedPath.endsWith("/me/playlists") }
+            assertEquals("2", request.url.parameters["limit"])
+            assertEquals("50", request.url.parameters["offset"])
+        }
+
+    @Test
+    fun `la derniere page de playlists n'annonce pas de suite`() =
+        runTest {
+            store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))
+            val recording = RecordingEngine { MockResponse("""{"total":51,"items":[{"id":"p51"}]}""") }
+
+            val page = client(recording, echoState()).savedPlaylists(offset = 50).getOrThrow()
+
+            assertNull(page.nextOffset)
+        }
+
+    @Test
     fun `currentUser lit l'offre et isPremium`() =
         runTest {
             store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))

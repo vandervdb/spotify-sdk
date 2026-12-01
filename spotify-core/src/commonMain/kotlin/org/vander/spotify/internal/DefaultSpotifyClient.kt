@@ -4,6 +4,7 @@ import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlayHistory
 import org.vander.spotify.model.PlaylistDetail
 import org.vander.spotify.model.SearchResults
+import org.vander.spotify.model.SavedPlaylistsPage
 import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
@@ -139,6 +140,14 @@ internal class DefaultSpotifyClient(
 
     override suspend fun refreshFollowedArtists(): Result<ArtistCollection> =
         api.followedArtists().onSuccess { _followedArtists.value = it }
+
+    override suspend fun savedPlaylists(
+        limit: Int,
+        offset: Int,
+    ): Result<SavedPlaylistsPage> {
+        require(limit in 1..50) { "limit doit être entre 1 et 50" }
+        return api.savedPlaylists(limit, offset)
+    }
 
     override suspend fun savedTracksTotal(): Result<Int> = api.savedTracksTotal()
 

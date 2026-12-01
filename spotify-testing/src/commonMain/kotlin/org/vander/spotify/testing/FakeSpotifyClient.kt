@@ -3,6 +3,7 @@ package org.vander.spotify.testing
 import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlayHistory
 import org.vander.spotify.model.PlaylistDetail
+import org.vander.spotify.model.SavedPlaylistsPage
 import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.Track
 import org.vander.spotify.model.SearchResults
@@ -17,6 +18,7 @@ import org.vander.spotify.SpotifyError
 import org.vander.spotify.auth.SessionState
 import org.vander.spotify.model.AlbumCollection
 import org.vander.spotify.model.ArtistCollection
+import org.vander.spotify.model.Playlist
 import org.vander.spotify.model.PlaylistCollection
 import org.vander.spotify.model.Queue
 import org.vander.spotify.model.TrackId
@@ -74,6 +76,9 @@ public class FakeSpotifyClient(
 
     /** Titres que [savedTracks] découpe en pages. */
     public var likedTracks: List<Track> = emptyList()
+
+    /** Playlists que [savedPlaylists] découpe en pages. */
+    public var userPlaylists: List<Playlist> = emptyList()
 
     /** Rendu par [search], quelle que soit la requête non vide. */
     public var searchResults: SearchResults = SearchResults.EMPTY
@@ -174,6 +179,17 @@ public class FakeSpotifyClient(
     override suspend fun refreshFollowedArtists(): Result<ArtistCollection> {
         _calls += SpotifyCall.RefreshFollowedArtists
         return failIfScripted() ?: Result.success(_followedArtists.value)
+    }
+
+    override suspend fun savedPlaylists(
+        limit: Int,
+        offset: Int,
+    ): Result<SavedPlaylistsPage> {
+        _calls += SpotifyCall.GetSavedPlaylists(limit, offset)
+        failIfScripted<SavedPlaylistsPage>()?.let { return it }
+        val page = userPlaylists.drop(offset).take(limit)
+        val next = (offset + page.size).takeIf { page.isNotEmpty() && it < userPlaylists.size }
+        return Result.success(SavedPlaylistsPage(page, total = userPlaylists.size, nextOffset = next))
     }
 
     override suspend fun savedTracksTotal(): Result<Int> {
@@ -301,6 +317,11 @@ public sealed interface SpotifyCall {
     public data object RefreshFollowedArtists : SpotifyCall
 
     public data object SavedTracksTotal : SpotifyCall
+
+    public data class GetSavedPlaylists(
+        public val limit: Int,
+        public val offset: Int,
+    ) : SpotifyCall
 
     public data class GetSavedTracks(
         public val limit: Int,
