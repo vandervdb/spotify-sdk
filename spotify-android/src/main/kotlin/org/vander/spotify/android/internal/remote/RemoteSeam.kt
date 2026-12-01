@@ -39,6 +39,11 @@ internal interface RemoteConnector {
 internal interface RemoteHandle {
     suspend fun play(uri: String): Result<Unit>
 
+    suspend fun skipToIndex(
+        uri: String,
+        index: Int,
+    ): Result<Unit>
+
     suspend fun resume(): Result<Unit>
 
     suspend fun pause(): Result<Unit>

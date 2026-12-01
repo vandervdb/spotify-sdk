@@ -63,6 +63,11 @@ private class SdkRemoteHandle(
 
     override suspend fun play(uri: String): Result<Unit> = player.play(uri).awaitCompletion()
 
+    override suspend fun skipToIndex(
+        uri: String,
+        index: Int,
+    ): Result<Unit> = player.skipToIndex(uri, index).awaitCompletion()
+
     override suspend fun resume(): Result<Unit> = player.resume().awaitCompletion()
 
     override suspend fun pause(): Result<Unit> = player.pause().awaitCompletion()

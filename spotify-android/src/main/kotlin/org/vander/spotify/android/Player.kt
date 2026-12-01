@@ -42,10 +42,21 @@ public interface SpotifyPlayer {
 
     public suspend fun play(track: TrackId): Result<Unit>
 
-    /** Lit l'album depuis son premier titre, la file d'attente étant l'album lui-même. */
-    public suspend fun playAlbum(album: Album): Result<Unit>
+    /**
+     * Lit l'album depuis le titre à la place [startIndex] (à partir de 0), la file d'attente
+     * étant l'album lui-même. Le titre repart du début même si cet album est déjà en cours.
+     * Pour un départ aléatoire, c'est à l'appelant de tirer la place.
+     */
+    public suspend fun playAlbum(
+        album: Album,
+        startIndex: Int = 0,
+    ): Result<Unit>
 
-    public suspend fun playPlaylist(playlist: Playlist): Result<Unit>
+    /** Même contrat que [playAlbum]. */
+    public suspend fun playPlaylist(
+        playlist: Playlist,
+        startIndex: Int = 0,
+    ): Result<Unit>
 
     public suspend fun playArtist(artist: Artist): Result<Unit>
 

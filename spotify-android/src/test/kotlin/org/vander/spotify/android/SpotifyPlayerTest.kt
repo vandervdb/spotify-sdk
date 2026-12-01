@@ -208,11 +208,11 @@ class SpotifyPlayerTest {
             subject.connect().getOrThrow()
 
             subject.playAlbum(Album(id = "a1", name = "Nuits blanches")).getOrThrow()
-            subject.playPlaylist(Playlist(id = PlaylistId("p1"), name = "Sillons")).getOrThrow()
+            subject.playPlaylist(Playlist(id = PlaylistId("p1"), name = "Sillons"), startIndex = 4).getOrThrow()
             subject.playArtist(Artist(id = "r1", name = "Cléo Wend")).getOrThrow()
 
             assertEquals(
-                listOf("play:spotify:album:a1", "play:spotify:playlist:p1", "play:spotify:artist:r1"),
+                listOf("skipToIndex:spotify:album:a1:0", "skipToIndex:spotify:playlist:p1:4", "play:spotify:artist:r1"),
                 connector.handles.single().commands,
             )
         }
