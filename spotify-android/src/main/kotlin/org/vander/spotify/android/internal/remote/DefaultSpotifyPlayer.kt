@@ -133,9 +133,16 @@ internal class DefaultSpotifyPlayer(
 
     override suspend fun play(track: TrackId): Result<Unit> = onHandle { play(track.uri) }
 
-    override suspend fun playAlbum(album: Album): Result<Unit> = onHandle { play(album.uri) }
+    // `play(uri)` poursuivrait le titre en cours quand le contexte est déjà chargé.
+    override suspend fun playAlbum(
+        album: Album,
+        startIndex: Int,
+    ): Result<Unit> = onHandle { skipToIndex(album.uri, startIndex) }
 
-    override suspend fun playPlaylist(playlist: Playlist): Result<Unit> = onHandle { play(playlist.uri) }
+    override suspend fun playPlaylist(
+        playlist: Playlist,
+        startIndex: Int,
+    ): Result<Unit> = onHandle { skipToIndex(playlist.uri, startIndex) }
 
     override suspend fun playArtist(artist: Artist): Result<Unit> = onHandle { play(artist.uri) }
 

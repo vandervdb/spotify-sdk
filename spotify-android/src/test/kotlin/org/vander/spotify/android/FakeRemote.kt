@@ -63,6 +63,11 @@ internal class FakeRemoteHandle : RemoteHandle {
 
     override suspend fun play(uri: String): Result<Unit> = record("play:$uri")
 
+    override suspend fun skipToIndex(
+        uri: String,
+        index: Int,
+    ): Result<Unit> = record("skipToIndex:$uri:$index")
+
     override suspend fun resume(): Result<Unit> = record("resume")
 
     override suspend fun pause(): Result<Unit> = record("pause")

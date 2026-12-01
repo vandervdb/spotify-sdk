@@ -66,9 +66,15 @@ public class FakeSpotifyPlayer(
 
     override suspend fun play(track: TrackId): Result<Unit> = record(PlayerCommand.Play(track))
 
-    override suspend fun playAlbum(album: Album): Result<Unit> = record(PlayerCommand.PlayAlbum(album))
+    override suspend fun playAlbum(
+        album: Album,
+        startIndex: Int,
+    ): Result<Unit> = record(PlayerCommand.PlayAlbum(album, startIndex))
 
-    override suspend fun playPlaylist(playlist: Playlist): Result<Unit> = record(PlayerCommand.PlayPlaylist(playlist))
+    override suspend fun playPlaylist(
+        playlist: Playlist,
+        startIndex: Int,
+    ): Result<Unit> = record(PlayerCommand.PlayPlaylist(playlist, startIndex))
 
     override suspend fun playArtist(artist: Artist): Result<Unit> = record(PlayerCommand.PlayArtist(artist))
 
@@ -103,10 +109,12 @@ public sealed interface PlayerCommand {
 
     public data class PlayAlbum(
         public val album: Album,
+        public val startIndex: Int = 0,
     ) : PlayerCommand
 
     public data class PlayPlaylist(
         public val playlist: Playlist,
+        public val startIndex: Int = 0,
     ) : PlayerCommand
 
     public data class PlayArtist(
