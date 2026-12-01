@@ -3,6 +3,8 @@ package org.vander.spotify.testing
 import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlayHistory
 import org.vander.spotify.model.PlaylistDetail
+import org.vander.spotify.model.SavedTracksPage
+import org.vander.spotify.model.Track
 import org.vander.spotify.model.SearchResults
 import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
@@ -69,6 +71,9 @@ public class FakeSpotifyClient(
 
     /** Valeur rendue par [savedTracksTotal]. */
     public var savedTracksCount: Int = 0
+
+    /** Titres que [savedTracks] découpe en pages. */
+    public var likedTracks: List<Track> = emptyList()
 
     /** Rendu par [search], quelle que soit la requête non vide. */
     public var searchResults: SearchResults = SearchResults.EMPTY
@@ -174,6 +179,17 @@ public class FakeSpotifyClient(
     override suspend fun savedTracksTotal(): Result<Int> {
         _calls += SpotifyCall.SavedTracksTotal
         return failIfScripted() ?: Result.success(savedTracksCount)
+    }
+
+    override suspend fun savedTracks(
+        limit: Int,
+        offset: Int,
+    ): Result<SavedTracksPage> {
+        _calls += SpotifyCall.GetSavedTracks(limit, offset)
+        failIfScripted<SavedTracksPage>()?.let { return it }
+        val tracks = likedTracks.drop(offset).take(limit)
+        val next = (offset + tracks.size).takeIf { tracks.isNotEmpty() && it < likedTracks.size }
+        return Result.success(SavedTracksPage(tracks, total = likedTracks.size, nextOffset = next))
     }
 
     override suspend fun search(
@@ -285,6 +301,11 @@ public sealed interface SpotifyCall {
     public data object RefreshFollowedArtists : SpotifyCall
 
     public data object SavedTracksTotal : SpotifyCall
+
+    public data class GetSavedTracks(
+        public val limit: Int,
+        public val offset: Int,
+    ) : SpotifyCall
 
     public data class Search(
         public val query: String,

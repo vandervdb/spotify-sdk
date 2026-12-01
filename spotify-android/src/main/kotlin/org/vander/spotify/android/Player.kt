@@ -60,6 +60,16 @@ public interface SpotifyPlayer {
 
     public suspend fun playArtist(artist: Artist): Result<Unit>
 
+    /**
+     * Lit les titres likés depuis la place [startIndex] (à partir de 0, dans l'ordre de
+     * `SpotifyClient.savedTracks`), la file d'attente étant la collection elle-même.
+     *
+     * L'App Remote ne choisit pas la place à partir de `spotify:collection` : la lib ouvre la
+     * collection, lit l'adresse que Spotify lui donne, puis s'y place. Un titre peut donc
+     * s'entendre un instant avant le titre demandé.
+     */
+    public suspend fun playLikedTracks(startIndex: Int = 0): Result<Unit>
+
     public suspend fun resume(): Result<Unit>
 
     public suspend fun pause(): Result<Unit>

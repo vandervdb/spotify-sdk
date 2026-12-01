@@ -6,6 +6,7 @@ import org.vander.spotify.model.PlayContext
 import org.vander.spotify.model.PlayContextType
 import org.vander.spotify.model.PlayHistory
 import org.vander.spotify.model.PlaylistDetail
+import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.SearchResults
 import org.vander.spotify.model.AlbumDetail
 import org.vander.spotify.model.Album
@@ -89,6 +90,16 @@ internal fun SavedAlbumPageDto.toDomain(): AlbumCollection =
 
 internal fun FollowedArtistsDto.toDomain(): ArtistCollection =
     ArtistCollection(items = artists.items.filter { it.id.isNotBlank() }.map { it.toDomain() }, total = artists.total)
+
+internal fun SavedTrackPageDto.toDomain(offset: Int): SavedTracksPage {
+    val next = offset + items.size
+    return SavedTracksPage(
+        tracks = items.mapNotNull { it.track?.toDomainOrNull() },
+        total = total,
+        // Une page vide arrête la pagination, même si le total annonce davantage.
+        nextOffset = next.takeIf { items.isNotEmpty() && it < total },
+    )
+}
 
 internal fun SearchResponseDto.toDomain(): SearchResults =
     SearchResults(

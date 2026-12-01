@@ -5,6 +5,7 @@ import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.PlaylistDetail
 import org.vander.spotify.internal.dto.PlaylistDetailDto
 import org.vander.spotify.model.SearchResults
+import org.vander.spotify.model.SavedTracksPage
 import org.vander.spotify.model.SearchType
 import org.vander.spotify.model.ArtistDetail
 import org.vander.spotify.model.AlbumDetail
@@ -82,6 +83,18 @@ internal class SpotifyWebApi(
         authorized { get("me/tracks") { parameter("limit", 1) } }
             .flatMap { it.parseSpotify<SavedTrackPageDto>() }
             .map { it.total }
+
+    suspend fun savedTracks(
+        limit: Int,
+        offset: Int,
+    ): Result<SavedTracksPage> =
+        authorized {
+            get("me/tracks") {
+                parameter("limit", limit)
+                parameter("offset", offset)
+            }
+        }.flatMap { it.parseSpotify<SavedTrackPageDto>() }
+            .map { it.toDomain(offset) }
 
     suspend fun search(
         query: String,

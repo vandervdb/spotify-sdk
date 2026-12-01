@@ -61,7 +61,26 @@ internal class FakeRemoteHandle : RemoteHandle {
 
     val hasLiveSubscription: Boolean get() = listener != null
 
-    override suspend fun play(uri: String): Result<Unit> = record("play:$uri")
+    /** Contexte en cours, puis celui que l'application Spotify annonce après un `play`. */
+    var currentContext: String = ""
+    var contextAfterPlay: String? = null
+    private var contextListener: ((String) -> Unit)? = null
+
+    val hasContextSubscription: Boolean get() = contextListener != null
+
+    override fun subscribeContext(onContext: (String) -> Unit): RemoteSubscription {
+        contextListener = onContext
+        onContext(currentContext)
+        return RemoteSubscription { contextListener = null }
+    }
+
+    override suspend fun play(uri: String): Result<Unit> =
+        record("play:$uri").also {
+            contextAfterPlay?.let { next ->
+                currentContext = next
+                contextListener?.invoke(next)
+            }
+        }
 
     override suspend fun skipToIndex(
         uri: String,

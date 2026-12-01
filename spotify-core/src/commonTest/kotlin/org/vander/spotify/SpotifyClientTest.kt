@@ -340,6 +340,34 @@ class SpotifyClientTest {
         }
 
     @Test
+    fun `savedTracks rend une page et le rang de la suivante`() =
+        runTest {
+            store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))
+            val recording =
+                RecordingEngine { MockResponse("""{"total":5,"items":[{"track":{"id":"t3","name":"Sillon"}},{"track":null}]}""") }
+
+            val page = client(recording, echoState()).savedTracks(limit = 2, offset = 2).getOrThrow()
+
+            assertEquals(listOf("Sillon"), page.tracks.map { it.name })
+            assertEquals(5, page.total)
+            assertEquals(4, page.nextOffset)
+            val request = recording.requests.single { it.url.encodedPath.endsWith("/me/tracks") }
+            assertEquals("2", request.url.parameters["limit"])
+            assertEquals("2", request.url.parameters["offset"])
+        }
+
+    @Test
+    fun `la derniere page de titres likes n'annonce pas de suite`() =
+        runTest {
+            store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))
+            val recording = RecordingEngine { MockResponse("""{"total":3,"items":[{"track":{"id":"t3"}}]}""") }
+
+            val page = client(recording, echoState()).savedTracks(offset = 2).getOrThrow()
+
+            assertNull(page.nextOffset)
+        }
+
+    @Test
     fun `currentUser lit l'offre et isPremium`() =
         runTest {
             store.save(StoredToken("a", "r", expiresAtEpochMs = now + 3_600_000))

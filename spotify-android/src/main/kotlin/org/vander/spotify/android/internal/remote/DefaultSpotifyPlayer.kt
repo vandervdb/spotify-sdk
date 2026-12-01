@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -146,6 +147,30 @@ internal class DefaultSpotifyPlayer(
 
     override suspend fun playArtist(artist: Artist): Result<Unit> = onHandle { play(artist.uri) }
 
+    override suspend fun playLikedTracks(startIndex: Int): Result<Unit> = onHandle { playLikedFrom(startIndex) }
+
+    private suspend fun RemoteHandle.playLikedFrom(index: Int): Result<Unit> {
+        val context = MutableStateFlow<String?>(null)
+        // Un contexte vide accompagne les transitions : il ne désigne rien.
+        val watch = subscribeContext { uri -> if (uri.isNotBlank()) context.value = uri }
+        try {
+            val before = withTimeoutOrNull(CONTEXT_TIMEOUT_MS) { context.first { it != null } }
+            play(LIKED_TRACKS_URI).onFailure { return Result.failure(it) }
+            // Sans changement, la collection était déjà le contexte en cours.
+            val opened = withTimeoutOrNull(CONTEXT_TIMEOUT_MS) { context.first { it != null && it != before } } ?: before
+            // Se placer dans un album resté en contexte lancerait tout autre chose.
+            if (opened == null || !opened.isLikedTracksContext()) {
+                return Result.failure(SpotifyError.Network(IllegalStateException("contexte des titres likés introuvable")))
+            }
+            return skipToIndex(opened, index)
+        } finally {
+            watch.cancel()
+        }
+    }
+
+    /** Spotify présente la collection comme une playlist, dont l'identifiant dépend du compte. */
+    private fun String.isLikedTracksContext(): Boolean = startsWith("spotify:playlist:") || endsWith(":collection")
+
     override suspend fun resume(): Result<Unit> = onHandle { resume() }
 
     override suspend fun pause(): Result<Unit> = onHandle { pause() }
@@ -195,5 +220,7 @@ internal class DefaultSpotifyPlayer(
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 10_000L
+        const val CONTEXT_TIMEOUT_MS = 3_000L
+        const val LIKED_TRACKS_URI = "spotify:collection"
     }
 }

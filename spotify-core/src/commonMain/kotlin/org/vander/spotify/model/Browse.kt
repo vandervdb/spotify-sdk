@@ -27,6 +27,19 @@ public data class SearchResults(
     }
 }
 
+/**
+ * Une page des titres likés, du plus récemment ajouté au plus ancien.
+ *
+ * @property total nombre de titres likés, toutes pages confondues.
+ * @property nextOffset rang à demander pour la page suivante, `null` après la dernière. Il compte
+ *   les éléments rendus par Spotify, y compris ceux écartés de [tracks] faute d'identifiant.
+ */
+public data class SavedTracksPage(
+    public val tracks: List<Track> = emptyList(),
+    public val total: Int = 0,
+    public val nextOffset: Int? = null,
+)
+
 /** Un album et ses titres. Chaque titre porte son [Track.album], pour sa pochette. */
 public data class AlbumDetail(
     public val album: Album,

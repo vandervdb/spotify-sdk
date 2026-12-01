@@ -104,6 +104,8 @@ public abstract interface class org/vander/spotify/android/SpotifyPlayer {
 	public abstract fun playAlbum-0E7RQCE (Lorg/vander/spotify/model/Album;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun playAlbum-0E7RQCE$default (Lorg/vander/spotify/android/SpotifyPlayer;Lorg/vander/spotify/model/Album;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun playArtist-gIAlu-s (Lorg/vander/spotify/model/Artist;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun playLikedTracks-gIAlu-s (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun playLikedTracks-gIAlu-s$default (Lorg/vander/spotify/android/SpotifyPlayer;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun playPlaylist-0E7RQCE (Lorg/vander/spotify/model/Playlist;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun playPlaylist-0E7RQCE$default (Lorg/vander/spotify/android/SpotifyPlayer;Lorg/vander/spotify/model/Playlist;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun resume-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -116,6 +118,7 @@ public abstract interface class org/vander/spotify/android/SpotifyPlayer {
 
 public final class org/vander/spotify/android/SpotifyPlayer$DefaultImpls {
 	public static synthetic fun playAlbum-0E7RQCE$default (Lorg/vander/spotify/android/SpotifyPlayer;Lorg/vander/spotify/model/Album;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun playLikedTracks-gIAlu-s$default (Lorg/vander/spotify/android/SpotifyPlayer;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun playPlaylist-0E7RQCE$default (Lorg/vander/spotify/android/SpotifyPlayer;Lorg/vander/spotify/model/Playlist;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
