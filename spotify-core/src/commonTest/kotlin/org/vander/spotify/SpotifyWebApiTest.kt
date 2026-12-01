@@ -114,6 +114,27 @@ class SpotifyWebApiTest {
         }
 
     @Test
+    fun `un refus en texte brut garde le statut et le message de Spotify`() =
+        runTest {
+            val refusal = "Active premium subscription required for the owner of the app."
+            val recording = RecordingEngine { MockResponse(refusal, status = 403) }
+
+            val error = api(recording).recentlyPlayed(limit = 20).exceptionOrNull()
+
+            assertIs<SpotifyError.Api>(error)
+            assertEquals(403, error.status)
+            assertEquals(refusal, error.reason)
+        }
+
+    @Test
+    fun `un refus en texte brut sur un 401 devient Unauthorized`() =
+        runTest {
+            val recording = RecordingEngine { MockResponse("token expired", status = 401) }
+
+            assertIs<SpotifyError.Unauthorized>(api(recording).me().exceptionOrNull())
+        }
+
+    @Test
     fun `un 401 devient Unauthorized`() =
         runTest {
             val recording =

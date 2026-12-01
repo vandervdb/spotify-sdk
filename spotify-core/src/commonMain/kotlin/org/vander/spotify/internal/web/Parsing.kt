@@ -30,8 +30,11 @@ internal val SpotifyJson: Json =
 /**
  * Lit une réponse Spotify en [T], ou en [SpotifyError].
  *
- * Le corps est inspecté avant d'être désérialisé parce que l'API répond parfois `200` avec
- * un objet `error` : le code de statut seul ne suffit pas à décider.
+ * Un statut d'échec est traité avant toute lecture du corps comme JSON : certains refus
+ * arrivent en texte brut, et le message de Spotify doit remonter tel quel.
+ *
+ * Un corps en succès est tout de même inspecté avant d'être désérialisé, parce que l'API répond
+ * parfois `200` avec un objet `error` : le code de statut seul ne suffit pas à décider.
  *
  * Rien n'est journalisé ici, volontairement. L'implémentation d'origine écrivait les corps
  * bruts en debug, ce qui déversait les données personnelles des endpoints `me` et les jetons
@@ -41,21 +44,18 @@ internal suspend inline fun <reified T> HttpResponse.parseSpotify(): Result<T> {
     val raw = bodyAsText()
 
     return try {
-        if (raw.isBlank()) {
-            return if (status.value in 200..299) {
-                Result.failure(SpotifyError.Api(status.value, "réponse vide"))
-            } else {
-                Result.failure(SpotifyError.Api(status.value, status.description))
-            }
+        if (status.value !in 200..299) {
+            return Result.failure(
+                if (raw.isBlank()) SpotifyError.Api(status.value, status.description)
+                else raw.toSpotifyError(status.value),
+            )
         }
+        if (raw.isBlank()) return Result.failure(SpotifyError.Api(status.value, "réponse vide"))
 
         // Certains endpoints (`/contains`) répondent par un tableau JSON, pas un objet : on ne
         // cherche un champ `error` que si la racine en est un.
         val root = SpotifyJson.parseToJsonElement(raw) as? JsonObject
         if (root != null && "error" in root) return Result.failure(raw.toSpotifyError(status.value))
-        if (status.value !in 200..299) {
-            return Result.failure(SpotifyError.Api(status.value, status.description))
-        }
 
         Result.success(SpotifyJson.decodeFromString<T>(raw))
     } catch (e: SpotifyError) {
@@ -94,8 +94,12 @@ internal fun String.toSpotifyError(httpStatus: Int): SpotifyError {
             }
         }
 
-    return SpotifyError.Api(httpStatus, "erreur illisible")
+    // Ni l'un ni l'autre : le texte de Spotify est le seul indice, borné pour rester un message.
+    val reason = trim().take(MAX_REASON_LENGTH).ifEmpty { "erreur illisible" }
+    return if (httpStatus == 401) SpotifyError.Unauthorized(reason) else SpotifyError.Api(httpStatus, reason)
 }
+
+private const val MAX_REASON_LENGTH = 300
 
 private fun org.vander.spotify.internal.dto.ApiErrorDto.toError(httpStatus: Int): SpotifyError {
     val code = status.takeIf { it != 0 } ?: httpStatus
