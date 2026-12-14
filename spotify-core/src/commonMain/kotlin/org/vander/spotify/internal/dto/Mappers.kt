@@ -67,6 +67,7 @@ internal fun PlaylistDto.toDomainOrNull(): Playlist? {
         images = images.map { it.toDomain() },
         ownerId = owner?.id,
         collaborative = collaborative,
+        snapshotId = snapshotId,
     )
 }
 

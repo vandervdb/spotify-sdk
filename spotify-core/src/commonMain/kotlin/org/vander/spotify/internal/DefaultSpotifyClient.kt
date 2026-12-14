@@ -199,6 +199,8 @@ internal class DefaultSpotifyClient(
         saved: Boolean,
     ): Result<Unit> = api.setSaved(track, saved)
 
+    override suspend fun playlistTrackIds(playlist: PlaylistId): Result<Set<TrackId>> = api.playlistTrackIds(playlist)
+
     override suspend fun addToPlaylist(
         playlist: PlaylistId,
         track: TrackId,
