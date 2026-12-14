@@ -199,6 +199,11 @@ internal class DefaultSpotifyClient(
         saved: Boolean,
     ): Result<Unit> = api.setSaved(track, saved)
 
+    override suspend fun addToPlaylist(
+        playlist: PlaylistId,
+        track: TrackId,
+    ): Result<Unit> = api.addToPlaylist(playlist, track)
+
     override fun close() {
         http.close()
     }

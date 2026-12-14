@@ -57,6 +57,13 @@ internal data class PlaylistDto(
     val name: String = "",
     val images: List<ImageDto> = emptyList(),
     val tracks: PlaylistTracksRefDto? = null,
+    val owner: PlaylistOwnerDto? = null,
+    val collaborative: Boolean = false,
+)
+
+@Serializable
+internal data class PlaylistOwnerDto(
+    val id: String? = null,
 )
 
 @Serializable

@@ -9,6 +9,7 @@ public final class org/vander/spotify/Spotify {
 }
 
 public abstract interface class org/vander/spotify/SpotifyClient {
+	public abstract fun addToPlaylist-00rpnMo (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun album-gIAlu-s (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun artist-gIAlu-s (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun close ()V
@@ -102,6 +103,9 @@ public final class org/vander/spotify/SpotifyError$Unauthorized : org/vander/spo
 public final class org/vander/spotify/SpotifyScope : java/lang/Enum {
 	public static final field AppRemoteControl Lorg/vander/spotify/SpotifyScope;
 	public static final field Companion Lorg/vander/spotify/SpotifyScope$Companion;
+	public static final field PlaylistModifyPrivate Lorg/vander/spotify/SpotifyScope;
+	public static final field PlaylistModifyPublic Lorg/vander/spotify/SpotifyScope;
+	public static final field PlaylistReadCollaborative Lorg/vander/spotify/SpotifyScope;
 	public static final field PlaylistReadPrivate Lorg/vander/spotify/SpotifyScope;
 	public static final field Streaming Lorg/vander/spotify/SpotifyScope;
 	public static final field UserFollowModify Lorg/vander/spotify/SpotifyScope;
@@ -440,19 +444,23 @@ public final class org/vander/spotify/model/PlayHistory {
 }
 
 public final class org/vander/spotify/model/Playlist {
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/lang/String;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-7iVCoKc ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()I
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy-AqClSPg (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;)Lorg/vander/spotify/model/Playlist;
-	public static synthetic fun copy-AqClSPg$default (Lorg/vander/spotify/model/Playlist;Ljava/lang/String;Ljava/lang/String;ILjava/util/List;ILjava/lang/Object;)Lorg/vander/spotify/model/Playlist;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Z
+	public final fun copy-LvFKU6c (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/lang/String;Z)Lorg/vander/spotify/model/Playlist;
+	public static synthetic fun copy-LvFKU6c$default (Lorg/vander/spotify/model/Playlist;Ljava/lang/String;Ljava/lang/String;ILjava/util/List;Ljava/lang/String;ZILjava/lang/Object;)Lorg/vander/spotify/model/Playlist;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCollaborative ()Z
 	public final fun getCover ()Lorg/vander/spotify/model/Image;
 	public final fun getId-7iVCoKc ()Ljava/lang/String;
 	public final fun getImages ()Ljava/util/List;
 	public final fun getName ()Ljava/lang/String;
+	public final fun getOwnerId ()Ljava/lang/String;
 	public final fun getTrackCount ()I
 	public final fun getUri ()Ljava/lang/String;
 	public fun hashCode ()I

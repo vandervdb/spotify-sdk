@@ -170,6 +170,21 @@ public interface SpotifyClient {
         saved: Boolean,
     ): Result<Unit>
 
+    /**
+     * Ajoute [track] à la fin de [playlist].
+     *
+     * Exige [org.vander.spotify.SpotifyScope.PlaylistModifyPublic] ou
+     * [org.vander.spotify.SpotifyScope.PlaylistModifyPrivate] selon la playlist, et que
+     * l'utilisateur en soit le propriétaire ou qu'elle soit collaborative (voir
+     * [org.vander.spotify.model.Playlist.ownerId]). Un utilisateur connecté avant l'ajout de
+     * ces scopes doit se reconnecter : Spotify répond 403 tant qu'ils ne sont pas accordés.
+     * Spotify n'empêche pas les doublons : le même titre peut être ajouté deux fois.
+     */
+    public suspend fun addToPlaylist(
+        playlist: PlaylistId,
+        track: TrackId,
+    ): Result<Unit>
+
     /** Libère le client HTTP. Après cet appel l'instance n'est plus utilisable. */
     public fun close()
 }

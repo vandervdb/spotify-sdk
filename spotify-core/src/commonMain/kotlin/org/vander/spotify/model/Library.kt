@@ -5,6 +5,10 @@ public data class Playlist(
     public val name: String,
     public val trackCount: Int = 0,
     public val images: List<Image> = emptyList(),
+    /** Identifiant Spotify du propriétaire ; `null` si l'API ne l'a pas fourni. */
+    public val ownerId: String? = null,
+    /** `true` si le propriétaire laisse d'autres utilisateurs modifier la playlist. */
+    public val collaborative: Boolean = false,
 ) {
     public val cover: Image? get() = images.firstOrNull()
 
