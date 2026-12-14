@@ -491,7 +491,7 @@ class SpotifyClientTest {
             val recording =
                 RecordingEngine {
                     MockResponse(
-                        """{"id":"a1","name":"Marée haute","release_date":"2024-03-01","total_tracks":2,
+                        """{"id":"a1","name":"Marée haute","release_date":"2024-03-01","total_tracks":2,"genres":["electro"],
                         "artists":[{"id":"r1","name":"Nord Nord"}],
                         "tracks":{"items":[{"id":"t1","name":"Estran","duration_ms":252000,"track_number":1},
                         {"id":"t2","name":"Ressac","duration_ms":381000,"track_number":2}]}}""",
@@ -501,6 +501,7 @@ class SpotifyClientTest {
             val detail = client(recording, echoState()).album("a1").getOrThrow()
 
             assertEquals(2024, detail.album.releaseYear)
+            assertEquals(listOf("electro"), detail.album.genres)
             assertEquals(listOf(1, 2), detail.tracks.map { it.trackNumber })
             assertTrue(detail.tracks.all { it.album?.id == "a1" })
             assertEquals(633_000, detail.durationMs)
@@ -516,11 +517,13 @@ class SpotifyClientTest {
                     when {
                         path.endsWith("/top-tracks") -> MockResponse("""{"error":{"status":403,"message":"Forbidden"}}""", status = 403)
                         path.endsWith("/albums") -> MockResponse("""{"items":[{"id":"a1","name":"Sillons"}]}""")
-                        else -> MockResponse("""{"id":"r1","name":"Elia Faure"}""")
+                        else -> MockResponse("""{"id":"r1","name":"Elia Faure","genres":["jazz","chanson"]}""")
                     }
                 }
 
             val detail = client(recording, echoState()).artist("r1").getOrThrow()
+
+            assertEquals(listOf("jazz", "chanson"), detail.artist.genres)
 
             assertEquals("Elia Faure", detail.artist.name)
             assertTrue(detail.topTracks.isEmpty())

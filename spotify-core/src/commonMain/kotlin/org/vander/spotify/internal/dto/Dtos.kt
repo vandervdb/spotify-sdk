@@ -22,6 +22,7 @@ internal data class ArtistDto(
     val id: String = "",
     val name: String = "",
     val images: List<ImageDto> = emptyList(),
+    val genres: List<String> = emptyList(),
 )
 
 @Serializable
@@ -30,6 +31,7 @@ internal data class AlbumDto(
     val name: String = "",
     val images: List<ImageDto> = emptyList(),
     val artists: List<ArtistDto> = emptyList(),
+    val genres: List<String> = emptyList(),
     @SerialName("release_date") val releaseDate: String? = null,
     @SerialName("total_tracks") val totalTracks: Int = 0,
     /** Présent sur `GET /albums/{id}`, absent des albums imbriqués ailleurs. */
