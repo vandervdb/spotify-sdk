@@ -26,7 +26,7 @@ import org.vander.spotify.model.UserId
 
 internal fun ImageDto.toDomain(): Image = Image(url = url, width = width, height = height)
 
-internal fun ArtistDto.toDomain(): Artist = Artist(id = id, name = name, images = images.map { it.toDomain() })
+internal fun ArtistDto.toDomain(): Artist = Artist(id = id, name = name, images = images.map { it.toDomain() }, genres = genres)
 
 internal fun AlbumDto.toDomain(): Album =
     Album(
@@ -37,6 +37,7 @@ internal fun AlbumDto.toDomain(): Album =
         // `release_date` vaut « 2023 », « 2023-05 » ou « 2023-05-12 » selon la précision.
         releaseYear = releaseDate?.take(4)?.toIntOrNull(),
         trackCount = totalTracks,
+        genres = genres,
     )
 
 /**

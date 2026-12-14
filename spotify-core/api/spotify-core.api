@@ -245,20 +245,22 @@ public abstract interface class org/vander/spotify/auth/TokenStore {
 }
 
 public final class org/vander/spotify/model/Album {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;I)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;ILjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/util/List;
 	public final fun component4 ()Ljava/util/List;
 	public final fun component5 ()Ljava/lang/Integer;
 	public final fun component6 ()I
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;I)Lorg/vander/spotify/model/Album;
-	public static synthetic fun copy$default (Lorg/vander/spotify/model/Album;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;IILjava/lang/Object;)Lorg/vander/spotify/model/Album;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;ILjava/util/List;)Lorg/vander/spotify/model/Album;
+	public static synthetic fun copy$default (Lorg/vander/spotify/model/Album;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/lang/Integer;ILjava/util/List;ILjava/lang/Object;)Lorg/vander/spotify/model/Album;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArtistNames ()Ljava/lang/String;
 	public final fun getArtists ()Ljava/util/List;
 	public final fun getCover ()Lorg/vander/spotify/model/Image;
+	public final fun getGenres ()Ljava/util/List;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getImages ()Ljava/util/List;
 	public final fun getName ()Ljava/lang/String;
@@ -305,15 +307,17 @@ public final class org/vander/spotify/model/AlbumDetail {
 }
 
 public final class org/vander/spotify/model/Artist {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lorg/vander/spotify/model/Artist;
-	public static synthetic fun copy$default (Lorg/vander/spotify/model/Artist;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lorg/vander/spotify/model/Artist;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lorg/vander/spotify/model/Artist;
+	public static synthetic fun copy$default (Lorg/vander/spotify/model/Artist;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/vander/spotify/model/Artist;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCover ()Lorg/vander/spotify/model/Image;
+	public final fun getGenres ()Ljava/util/List;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getImages ()Ljava/util/List;
 	public final fun getName ()Ljava/lang/String;
