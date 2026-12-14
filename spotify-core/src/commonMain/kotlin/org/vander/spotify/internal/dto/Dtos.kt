@@ -59,6 +59,7 @@ internal data class PlaylistDto(
     val tracks: PlaylistTracksRefDto? = null,
     val owner: PlaylistOwnerDto? = null,
     val collaborative: Boolean = false,
+    @SerialName("snapshot_id") val snapshotId: String? = null,
 )
 
 @Serializable

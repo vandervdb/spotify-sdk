@@ -15,6 +15,7 @@ import org.vander.spotify.internal.dto.toDetail
 import org.vander.spotify.internal.dto.TopTracksDto
 import org.vander.spotify.internal.dto.SearchResponseDto
 import org.vander.spotify.internal.dto.PageDto
+import org.vander.spotify.internal.dto.PlaylistItemDto
 import org.vander.spotify.internal.dto.ArtistDto
 import org.vander.spotify.internal.dto.AlbumDto
 import io.ktor.client.HttpClient
@@ -205,6 +206,24 @@ internal class SpotifyWebApi(
             .flatMap { it.parseSpotify<List<Boolean>>() }
             .map { it.firstOrNull() ?: false }
 
+    suspend fun playlistTrackIds(playlist: PlaylistId): Result<Set<TrackId>> {
+        val ids = LinkedHashSet<TrackId>()
+        var offset = 0
+        while (true) {
+            val page =
+                authorized {
+                    get("playlists/${playlist.value}/items") {
+                        parameter("limit", PLAYLIST_ITEMS_PAGE)
+                        parameter("offset", offset)
+                    }
+                }.flatMap { it.parseSpotify<PageDto<PlaylistItemDto>>() }
+                    .getOrElse { return Result.failure(it) }
+            ids += page.items.mapNotNull { (it?.track ?: it?.item)?.toDomainOrNull()?.id }
+            offset += page.items.size
+            if (page.items.isEmpty() || offset >= page.total) return Result.success(ids)
+        }
+    }
+
     suspend fun addToPlaylist(
         playlist: PlaylistId,
         track: TrackId,
@@ -275,3 +294,6 @@ internal class SpotifyWebApi(
 /** `Result.flatMap` n'existe pas dans la stdlib ; la chaîne d'appels le réclame partout. */
 internal inline fun <T, R> Result<T>.flatMap(transform: (T) -> Result<R>): Result<R> =
     fold(onSuccess = transform, onFailure = { Result.failure(it) })
+
+/** Maximum de l'API pour les éléments d'une playlist. */
+private const val PLAYLIST_ITEMS_PAGE = 100

@@ -189,6 +189,26 @@ class SpotifyWebApiTest {
         }
 
     @Test
+    fun `playlistTrackIds lit toutes les pages et ecarte les titres sans identifiant`() =
+        runTest {
+            var call = 0
+            val recording =
+                RecordingEngine {
+                    call++
+                    if (call == 1) {
+                        MockResponse("""{"items":[{"track":{"id":"a","name":"A"}},{"track":null}],"total":3}""")
+                    } else {
+                        MockResponse("""{"items":[{"item":{"id":"b","name":"B"}}],"total":3}""")
+                    }
+                }
+
+            val ids = api(recording).playlistTrackIds(PlaylistId("p1")).getOrThrow()
+
+            assertEquals(setOf(TrackId("a"), TrackId("b")), ids)
+            assertEquals(listOf("0", "2"), recording.requests.map { it.url.parameters["offset"] })
+        }
+
+    @Test
     fun `sans jeton l'appel echoue avant de partir sur le reseau`() =
         runTest {
             val recording = RecordingEngine { MockResponse("{}") }

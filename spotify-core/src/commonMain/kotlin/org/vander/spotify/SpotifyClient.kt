@@ -171,6 +171,13 @@ public interface SpotifyClient {
     ): Result<Unit>
 
     /**
+     * Identifiants de tous les titres de [playlist], toutes pages lues (100 titres par appel).
+     * Les fichiers locaux, sans identifiant Spotify, n'y figurent pas. Rien n'est mémorisé :
+     * l'appelant compare [org.vander.spotify.model.Playlist.snapshotId] pour éviter de relire.
+     */
+    public suspend fun playlistTrackIds(playlist: PlaylistId): Result<Set<TrackId>>
+
+    /**
      * Ajoute [track] à la fin de [playlist].
      *
      * Exige [org.vander.spotify.SpotifyScope.PlaylistModifyPublic] ou

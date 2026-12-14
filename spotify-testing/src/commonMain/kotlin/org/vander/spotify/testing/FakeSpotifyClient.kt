@@ -289,12 +289,21 @@ public class FakeSpotifyClient(
         return Result.success(Unit)
     }
 
+    /** Contenu rendu par [playlistTrackIds], par playlist ; [addToPlaylist] l'enrichit. */
+    public val playlistTracks: MutableMap<PlaylistId, Set<TrackId>> = mutableMapOf()
+
+    override suspend fun playlistTrackIds(playlist: PlaylistId): Result<Set<TrackId>> {
+        _calls += SpotifyCall.GetPlaylistTrackIds(playlist)
+        return failIfScripted() ?: Result.success(playlistTracks[playlist].orEmpty())
+    }
+
     override suspend fun addToPlaylist(
         playlist: PlaylistId,
         track: TrackId,
     ): Result<Unit> {
         _calls += SpotifyCall.AddToPlaylist(playlist, track)
         failIfScripted<Unit>()?.let { return it }
+        playlistTracks[playlist] = playlistTracks[playlist].orEmpty() + track
         return Result.success(Unit)
     }
 
@@ -371,6 +380,10 @@ public sealed interface SpotifyCall {
 
     public data class IsSaved(
         public val track: TrackId,
+    ) : SpotifyCall
+
+    public data class GetPlaylistTrackIds(
+        public val playlist: PlaylistId,
     ) : SpotifyCall
 
     public data class AddToPlaylist(

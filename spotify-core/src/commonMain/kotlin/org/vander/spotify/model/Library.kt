@@ -9,6 +9,11 @@ public data class Playlist(
     public val ownerId: String? = null,
     /** `true` si le propriétaire laisse d'autres utilisateurs modifier la playlist. */
     public val collaborative: Boolean = false,
+    /**
+     * Version du contenu : change à chaque modification de la playlist. Comparée à celle d'une
+     * lecture précédente, elle dit s'il faut relire [SpotifyClient.playlistTrackIds].
+     */
+    public val snapshotId: String? = null,
 ) {
     public val cover: Image? get() = images.firstOrNull()
 

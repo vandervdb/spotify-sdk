@@ -23,6 +23,7 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 	public final fun getNextSignInResult-xLWZpok ()Lkotlin/Result;
 	public final fun getPlayHistory ()Ljava/util/List;
 	public final fun getPlaylistDetails ()Ljava/util/Map;
+	public final fun getPlaylistTracks ()Ljava/util/Map;
 	public fun getPlaylists ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getQueue ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getSavedAlbums ()Lkotlinx/coroutines/flow/StateFlow;
@@ -34,6 +35,7 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 	public fun isFollowingArtist-gIAlu-s (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun isSaved-qqXD0pA (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun playlist-XEJf7Rs (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun playlistTrackIds-XEJf7Rs (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun recentlyPlayed-0E7RQCE (ILjava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun refreshFollowedArtists-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun refreshPlaylists-IoAF18A (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -110,6 +112,17 @@ public final class org/vander/spotify/testing/SpotifyCall$GetPlaylist : org/vand
 	public static synthetic fun copy-Pk_8AiU$default (Lorg/vander/spotify/testing/SpotifyCall$GetPlaylist;Ljava/lang/String;ILjava/lang/Object;)Lorg/vander/spotify/testing/SpotifyCall$GetPlaylist;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getId-7iVCoKc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/vander/spotify/testing/SpotifyCall$GetPlaylistTrackIds : org/vander/spotify/testing/SpotifyCall {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-7iVCoKc ()Ljava/lang/String;
+	public final fun copy-Pk_8AiU (Ljava/lang/String;)Lorg/vander/spotify/testing/SpotifyCall$GetPlaylistTrackIds;
+	public static synthetic fun copy-Pk_8AiU$default (Lorg/vander/spotify/testing/SpotifyCall$GetPlaylistTrackIds;Ljava/lang/String;ILjava/lang/Object;)Lorg/vander/spotify/testing/SpotifyCall$GetPlaylistTrackIds;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlaylist-7iVCoKc ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
