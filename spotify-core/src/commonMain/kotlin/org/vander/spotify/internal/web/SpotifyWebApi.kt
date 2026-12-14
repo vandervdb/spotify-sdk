@@ -22,6 +22,7 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
@@ -204,6 +205,13 @@ internal class SpotifyWebApi(
             .flatMap { it.parseSpotify<List<Boolean>>() }
             .map { it.firstOrNull() ?: false }
 
+    suspend fun addToPlaylist(
+        playlist: PlaylistId,
+        track: TrackId,
+    ): Result<Unit> =
+        authorized { post("playlists/${playlist.value}/items") { parameter("uris", "spotify:track:${track.value}") } }
+            .flatMap { it.parseEmpty() }
+
     suspend fun setSaved(
         track: TrackId,
         saved: Boolean,
@@ -242,6 +250,11 @@ internal class SpotifyWebApi(
             path: String,
             block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
         ): HttpResponse = client.get(baseUrl + path) { bearer(); block() }
+
+        suspend fun post(
+            path: String,
+            block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
+        ): HttpResponse = client.post(baseUrl + path) { bearer(); block() }
 
         suspend fun put(
             path: String,

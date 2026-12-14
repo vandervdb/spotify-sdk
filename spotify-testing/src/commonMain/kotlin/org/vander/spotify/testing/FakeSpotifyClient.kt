@@ -289,6 +289,15 @@ public class FakeSpotifyClient(
         return Result.success(Unit)
     }
 
+    override suspend fun addToPlaylist(
+        playlist: PlaylistId,
+        track: TrackId,
+    ): Result<Unit> {
+        _calls += SpotifyCall.AddToPlaylist(playlist, track)
+        failIfScripted<Unit>()?.let { return it }
+        return Result.success(Unit)
+    }
+
     override fun close() {
         closed = true
     }
@@ -361,6 +370,11 @@ public sealed interface SpotifyCall {
     ) : SpotifyCall
 
     public data class IsSaved(
+        public val track: TrackId,
+    ) : SpotifyCall
+
+    public data class AddToPlaylist(
+        public val playlist: PlaylistId,
         public val track: TrackId,
     ) : SpotifyCall
 

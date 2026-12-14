@@ -6,6 +6,7 @@ import org.vander.spotify.internal.web.SpotifyWebApi
 import org.vander.spotify.internal.web.spotifyHttpClient
 import org.vander.spotify.model.PlayContext
 import org.vander.spotify.model.PlayContextType
+import org.vander.spotify.model.PlaylistId
 import org.vander.spotify.model.TrackId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -154,6 +155,37 @@ class SpotifyWebApiTest {
 
             assertEquals(listOf("PUT", "DELETE"), recording.requests.map { it.method.value })
             assertTrue(recording.requests.all { it.url.parameters["ids"] == "t1" })
+        }
+
+    @Test
+    fun `addToPlaylist poste le titre sur la playlist`() =
+        runTest {
+            val recording = RecordingEngine { MockResponse("""{"snapshot_id":"s"}""", status = 201) }
+
+            api(recording).addToPlaylist(PlaylistId("p1"), TrackId("t1")).getOrThrow()
+
+            val request = recording.requests.single()
+            assertEquals("POST", request.method.value)
+            assertTrue(request.url.encodedPath.endsWith("/playlists/p1/items"))
+            assertEquals("spotify:track:t1", request.url.parameters["uris"])
+        }
+
+    @Test
+    fun `une playlist garde son proprietaire et son caractere collaboratif`() =
+        runTest {
+            val recording =
+                RecordingEngine {
+                    MockResponse(
+                        """{"items":[{"id":"p1","name":"A","owner":{"id":"moi"},"collaborative":true},{"id":"p2","name":"B"}],"total":2}""",
+                    )
+                }
+
+            val items = api(recording).playlists().getOrThrow().items
+
+            assertEquals("moi", items[0].ownerId)
+            assertTrue(items[0].collaborative)
+            assertEquals(null, items[1].ownerId)
+            assertEquals(false, items[1].collaborative)
         }
 
     @Test

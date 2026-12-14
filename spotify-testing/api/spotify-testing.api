@@ -2,6 +2,7 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 	public fun <init> ()V
 	public fun <init> (Lorg/vander/spotify/auth/SessionState;Ljava/util/Set;)V
 	public synthetic fun <init> (Lorg/vander/spotify/auth/SessionState;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun addToPlaylist-00rpnMo (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun album-gIAlu-s (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun artist-gIAlu-s (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun clearCalls ()V
@@ -58,6 +59,19 @@ public final class org/vander/spotify/testing/FakeSpotifyClient : org/vander/spo
 }
 
 public abstract interface class org/vander/spotify/testing/SpotifyCall {
+}
+
+public final class org/vander/spotify/testing/SpotifyCall$AddToPlaylist : org/vander/spotify/testing/SpotifyCall {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-7iVCoKc ()Ljava/lang/String;
+	public final fun component2-7k_9dm4 ()Ljava/lang/String;
+	public final fun copy-2l8ZTvU (Ljava/lang/String;Ljava/lang/String;)Lorg/vander/spotify/testing/SpotifyCall$AddToPlaylist;
+	public static synthetic fun copy-2l8ZTvU$default (Lorg/vander/spotify/testing/SpotifyCall$AddToPlaylist;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lorg/vander/spotify/testing/SpotifyCall$AddToPlaylist;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlaylist-7iVCoKc ()Ljava/lang/String;
+	public final fun getTrack-7k_9dm4 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class org/vander/spotify/testing/SpotifyCall$CurrentUser : org/vander/spotify/testing/SpotifyCall {
